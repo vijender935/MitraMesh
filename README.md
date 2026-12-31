@@ -1,62 +1,23 @@
 # MitraMesh
 
-> AI-first personal companion for Telegram — memory, vision, voice, and a custom Cloudflare MCP image library.
+MitraMesh is a Telegram bot with a shared Groq chat service, persistent SQLite memory, media handling, a custom Cloudflare MCP tool client, and a versioned HTTP API.
 
-MitraMesh is the repository and product name. The Render Blueprint still uses the legacy web service name `Telegram-Bot`; leave that name unchanged so deploys keep targeting the existing service.
+## Features
 
-## Cloudflare MCP image layer
+- Telegram webhook bot with natural-language chat
+- Groq tool-calling agent with per-user memory search and dynamically discovered MCP tools
+- SQLite conversation history, profiles, session summaries, media metadata, and API keys
+- Photo and video description through Groq vision
+- Voice, audio, and video transcription through Groq Whisper, with ffmpeg for video audio extraction
+- Voice-note replies through gTTS
+- MCP image search and native image delivery to Telegram
+- REST API with scoped API keys, admin key management, and per-key rate limiting
+- `/health`, `/ready`, and `/metrics` HTTP endpoints
+- Docker and Render deployment files
 
-The bot uses the owner's custom Cloudflare MCP server as the remote image/data layer.
+## Setup
 
-- Layered memory facade with persistent SQLite storage and dependency-free scoped memory retrieval
-- Groq tool-calling agent with dynamically discovered MCP tools
-- Custom Cloudflare MCP only — no official Cloudflare MCP and no third-party RAG MCP
-- R2-backed image storage through the `pixeloracle` Worker (`https://pixeloracle.vijender935.workers.dev`)
-- D1 catalog (`ai-images-catalog`) + Vectorize semantic image search
-- Native MCP image content delivered directly to Telegram
-- Per-user serialization and rate limiting
-- Liveness/readiness endpoints, structured logs, tests and Docker support
-
-## Architecture
-
-```text
-Telegram
-   │
-   ▼
-Gateway / UI ── Rate Limit ── Error Boundary
-   │
-   ▼
-Groq Agent
-   │
-   ├── Memory tools
-   │
-   └── Custom Cloudflare MCP
-          │
-          ▼
-     pixeloracle
-       ├── R2: ai-images
-       ├── D1: ai-images-catalog
-       └── Vectorize: ai-images-index
-```
-
-The MCP server exposes `pixeloracle` through a Cloudflare Service Binding. The bot discovers MCP tool schemas in the background after process start instead of hard-coding a separate image-search API client. Runtime configuration lives in `bot/config.py`.
-
-## Custom Cloudflare MCP tools
-
-MCP tools are discovered from the configured server at runtime. The Telegram gateway currently expects the image library to support tools such as:
-
-- health
-- list_images
-- search_images
-- process_image
-- get_image
-- list_r2_objects
-
-For image delivery, the model can call `search_images`. `get_image` is an internal media-delivery primitive: the Telegram gateway fetches matching image bytes and forwards them without Google Drive or a public image URL. The text REST API does not return MCP image payloads.
-
-## Quick start
-
-Python 3.11 and FFmpeg are recommended.
+Python 3.11 is the runtime in `.python-version`, the Dockerfile, and CI. FFmpeg is required for video handling. Local runs can use the `imageio-ffmpeg` binary from `requirements.txt`.
 
 ```bash
 python -m venv .venv
@@ -66,128 +27,146 @@ cp .env.example .env
 python -m bot.main
 ```
 
-`bot/config.py` refuses to start unless the required variables below are set. Copying `.env.example` is not enough until the placeholder secrets are replaced with real values.
+`bot/config.py` loads `.env` and refuses to start when required values are missing or invalid.
 
-### Required environment variables
+## Environment variables
 
-| Variable | Purpose |
+Required at startup:
+
+| Variable | Role |
 | --- | --- |
 | `TELEGRAM_BOT_TOKEN` | Telegram bot token |
-| `GROQ_API_KEY` | Groq API key for chat, tools, vision, and transcription |
-| `ADMIN_API_KEY` | Admin bearer token for `/v1/keys` management |
-| `TELEGRAM_WEBHOOK_SECRET` | Secret token required on `POST /telegram` |
-| `TELEGRAM_WEBHOOK_URL` | Public HTTPS origin; startup rejects non-HTTPS values. Default: `https://telegram-bot-hnzl.onrender.com` |
+| `GROQ_API_KEY` | Groq API key |
+| `ADMIN_API_KEY` | Admin bearer token for `/v1/keys` |
+| `TELEGRAM_WEBHOOK_SECRET` | Secret required on `POST /telegram` |
+| `TELEGRAM_WEBHOOK_URL` | Public HTTPS origin. Default: `https://telegram-bot-hnzl.onrender.com`. Startup rejects non-HTTPS values |
 
-### Custom Cloudflare MCP
+Other variables read by `bot/config.py`:
 
-```text
-CLOUDFLARE_MCP_ENABLED=true
-CLOUDFLARE_MCP_URL=https://cloudflare-mcp.vijender935.workers.dev/mcp
-CLOUDFLARE_MCP_API_KEY=
-CLOUDFLARE_MCP_TIMEOUT_SECONDS=30
-CLOUDFLARE_MCP_RETRIES=3
-```
+| Variable | Default |
+| --- | --- |
+| `GROQ_MODEL` | `llama-3.3-70b-versatile` |
+| `GROQ_VISION_MODEL` | `qwen/qwen3.6-27b` |
+| `GROQ_MAX_TOKENS` | `1200` |
+| `GROQ_TEMPERATURE` | `0.95` |
+| `SANDBOX_PATH` | `/var/data/bot_files` if `/var/data` exists, otherwise `/tmp/bot_files` |
+| `MEMORY_DB_PATH` | `/var/data/bot_memory.db` if `/var/data` exists, otherwise `/tmp/bot_memory.db` |
+| `PORT` | `8080` |
+| `SERIAL_MAP_TTL_SECONDS` | `1800` |
+| `MAX_HISTORY_MESSAGES` | `20` |
+| `LLM_HISTORY_MESSAGES` | `8` |
+| `MAX_SEND_MB` | `48` |
+| `SESSION_SUMMARY_EVERY` | `8` |
+| `MEDIA_DESCRIBE_ON_DOWNLOAD` | `true` |
+| `MEDIA_FOLLOWUP` | `true` |
+| `RATE_LIMIT_PER_MINUTE` | `20` |
+| `API_RATE_LIMIT_PER_MINUTE` | `60` |
+| `API_TIMEOUT_SECONDS` | `90` |
+| `AI_REQUEST_TIMEOUT_SECONDS` | `75` |
+| `TOOL_TIMEOUT_SECONDS` | `30` |
+| `MAX_TOOL_ROUNDS` | `6` |
+| `MAX_API_MESSAGE_CHARS` | `8000` |
+| `LOG_LEVEL` | `INFO` |
+| `CLOUDFLARE_MCP_ENABLED` | `true` |
+| `CLOUDFLARE_MCP_URL` | `https://cloudflare-mcp.vijender935.workers.dev/mcp` |
+| `CLOUDFLARE_MCP_API_KEY` | empty |
+| `CLOUDFLARE_MCP_TIMEOUT_SECONDS` | `30` |
+| `CLOUDFLARE_MCP_RETRIES` | `3` |
 
-These MCP settings have defaults in `bot/config.py`. Set `CLOUDFLARE_MCP_API_KEY` when the MCP server requires a bearer token.
+`scripts/backup_sqlite.sh` also reads `SQLITE_BACKUP_DIR` and `SQLITE_BACKUP_RETENTION_DAYS`.
 
-### Other runtime settings
+Startup checks include: `GROQ_TEMPERATURE` between 0 and 2, `GROQ_MAX_TOKENS` between 256 and 4096, `LLM_HISTORY_MESSAGES` between 0 and `MAX_HISTORY_MESSAGES`, MCP retries 1-5, MCP timeout 3-120 seconds, API timeout 10-180 seconds, AI timeout 5-180 seconds, tool timeout 3-120 seconds, tool rounds 1-12, and API message length 100-32000.
 
-`.env.example` also lists optional Groq, storage, rate-limit, timeout, and feature-flag values, including `GROQ_MODEL`, `GROQ_VISION_MODEL`, `SANDBOX_PATH`, `MEMORY_DB_PATH`, `PORT`, and the `/v1` API limits. See that file for the full set.
+## Run and deploy
 
-No Google Drive credentials are required by the bot. Telegram uses a webhook at `/telegram`; polling is disabled (`updater=None`) for Render-safe deployments.
-
-## Telegram UX
-
-Conversation is prompt-first. There is no Drive menu or legacy action-tag interface.
-
-Commands:
-
-- `/start` — onboarding, with Settings / Memory / Reset buttons
-- `/help` — command list
-- `/profile` — saved preferences
-- `/memory` — current conversation memory
-- `/reset` — history and saved memory
-- `/voice` — convert the latest reply into a voice note
-
-Use normal language for everything else, for example:
-
-- Summer street style wali image dikhao
-- Latest ready images dikhao
-- R2 mein kya pada hai?
-- Next pending image process karo
-- Is image ko process karo
-
-## Runtime/deployment notes
-
-- Python 3.11 is the supported runtime.
-- The bot does not use a per-user authorization/allow-list layer; Telegram updates are accepted and memory is scoped by Telegram user ID.
-- Image semantic search belongs to the custom Cloudflare MCP / Vectorize layer.
-- Docker installs the ffmpeg system binary for voice/video features. Local runs can also use the `imageio-ffmpeg` binary from `requirements.txt`.
-- Render deployments use the webhook endpoint and `/ready` for readiness checks; `/health` remains a liveness endpoint.
-- `render.yaml` keeps the existing Render service name `Telegram-Bot`. Renaming that service would create a new Render service.
-- HTTP is served by Waitress on `0.0.0.0:$PORT`.
-
-## Migration status
-
-1. Google Drive runtime dependency — removed
-2. Modal multimodal RAG MCP dependency — removed
-3. Custom Cloudflare MCP — integrated
-4. Dynamic MCP tool discovery — implemented
-5. Natural-language image retrieval — implemented
-6. Native MCP image to Telegram delivery — implemented
-7. Local memory / profile learning — retained
-8. Vault + adaptive persona (mood / emotion / fantasy) — removed
-
-## Development
+Local process:
 
 ```bash
-ruff check bot tests
-pytest
-python -m compileall bot tests
+python -m bot.main
 ```
 
-## Docker
+On start, the process validates config, serves HTTP with Waitress on `0.0.0.0:$PORT`, registers the Telegram webhook at `{TELEGRAM_WEBHOOK_URL}/telegram`, and discovers MCP tools in a background task. Polling is disabled.
+
+Docker:
 
 ```bash
 docker compose up --build
 ```
 
-See [SECURITY.md](SECURITY.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), and [CONTRIBUTING.md](CONTRIBUTING.md) for operational guidance.
+The Compose file builds the Dockerfile, loads `.env`, publishes `8080`, and mounts `/var/data`.
 
+Render uses `render.yaml`:
 
-## Production API
+- Service name: `Telegram-Bot` (legacy name kept so the existing Render service is reused)
+- Runtime: Python
+- Start command: `python -m bot.main`
+- Health check: `/ready`
+- Auto-deploy: enabled
 
-The bot exposes a versioned HTTP API at `/v1`. Telegram credentials are never exposed to external clients.
-
-Other HTTP routes: `GET /`, `POST /telegram`, `GET /health`, `GET /ready`, `GET /metrics`.
-
-### Create an API key
-
-Set `ADMIN_API_KEY` in the deployment environment, then:
-
-```bash
-curl -X POST https://YOUR_HOST/v1/keys \
-  -H "Authorization: Bearer $ADMIN_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{"name":"my-client","scopes":["chat:write","profile:read"]}'
-```
-
-The response contains the API key **once**. Store it securely. Issued client keys use the `tb_live_` prefix.
-
-### Chat
+SQLite helpers:
 
 ```bash
-curl -X POST https://YOUR_HOST/v1/chat \
-  -H "Authorization: Bearer tb_live_..." \
-  -H "Content-Type: application/json" \
-  -d '{"message":"Hello"}'
+python scripts/migrate_sqlite.py /var/data/bot_memory.db
+./scripts/backup_sqlite.sh
 ```
 
-Available scopes: `chat:write`, `profile:read`. `GET /v1/profile` returns the profile for the authenticated key. `GET /v1/health` is a lightweight API health check.
+## Telegram commands
 
-The API uses per-key rate limiting, request IDs, bounded AI/tool timeouts, safe error responses, and never requires the Telegram bot token.
+- `/start` — greeting plus Settings, Memory, and Reset buttons
+- `/help` — command list
+- `/profile` — saved profile
+- `/memory` — current session summary
+- `/reset` — clear history, profile, and saved memory
+- `/voice` — send the latest reply as a voice note
 
+Text, photos, documents, voice notes, audio, video, and video notes are handled. Settings callbacks use `settings:`, `memory:`, and `reset:` prefixes.
 
-### API identity boundary
+## HTTP endpoints
 
-Each API key maps to its own persistent conversation/profile identity. The API does not accept a caller-selected Telegram user ID, so one client cannot use the REST API to read or mutate another Telegram user's memory.
+- `GET /` — service status
+- `POST /telegram` — Telegram webhook; requires `X-Telegram-Bot-Api-Secret-Token`
+- `GET /health` — liveness
+- `GET /ready` — readiness; HTTP 503 when health is degraded
+- `GET /metrics` — in-process metrics
+- `GET /v1/health` — API health
+- `POST /v1/chat` — chat; scope `chat:write`
+- `GET /v1/profile` — profile for the authenticated key; scope `profile:read`
+- `GET /v1/keys` — list keys; admin bearer token
+- `POST /v1/keys` — create a key; admin bearer token
+- `DELETE /v1/keys/<key_id>` — revoke a key; admin bearer token
+
+Client API keys use the `tb_live_` prefix. REST identity is derived from the API key; callers cannot select a Telegram user ID.
+
+## Project structure
+
+```text
+bot/main.py                 process entrypoint
+bot/config.py               environment parsing and startup validation
+bot/agent/                  Groq prompts, response policy, and tool assembly
+bot/api/                    Flask HTTP app and /v1 routes
+bot/application/            shared ChatService
+bot/core/                   errors, health, logging, rate limiting, security
+bot/domain/                 context, learning, memory facade
+bot/gateway/                Telegram commands, media, MCP image delivery
+bot/infrastructure/         SQLite, MCP client, vision, transcription, TTS
+migrations/                 SQLite migration files
+scripts/                    migrate and backup helpers
+tests/                      pytest suite
+```
+
+## External services
+
+The running bot calls:
+
+- Telegram Bot API, for updates, webhook registration, and media download/upload
+- Groq, for chat/tools (`langchain-groq`), vision (`https://api.groq.com/openai/v1/chat/completions`), and transcription (`https://api.groq.com/openai/v1/audio/transcriptions`, model `whisper-large-v3-turbo`)
+- The custom Cloudflare MCP server at `CLOUDFLARE_MCP_URL`, using streamable HTTP and optional bearer auth
+- gTTS, for voice-note audio
+
+## Development
+
+```bash
+python -m compileall bot tests
+ruff check bot tests
+pytest
+```

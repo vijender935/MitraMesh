@@ -1,4 +1,3 @@
-"""Describe images and videos (via frames) for chat context."""
 from __future__ import annotations
 
 import logging
@@ -14,14 +13,11 @@ logger = logging.getLogger(__name__)
 _IMAGE_EXT = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp"}
 _VIDEO_EXT = {".mp4", ".mov", ".mkv", ".webm", ".avi", ".m4v"}
 
-
 def is_image(name: str) -> bool:
     return Path(name).suffix.lower() in _IMAGE_EXT
 
-
 def is_video(name: str) -> bool:
     return Path(name).suffix.lower() in _VIDEO_EXT
-
 
 def _extract_frames(video_path: Path, max_frames: int = 3) -> list[bytes]:
     if not ffmpeg_available():
@@ -29,7 +25,6 @@ def _extract_frames(video_path: Path, max_frames: int = 3) -> list[bytes]:
     frames: list[bytes] = []
     with tempfile.TemporaryDirectory() as td:
         out_pattern = str(Path(td) / "frame_%02d.jpg")
-        # 1 fps, scale down for vision cost/latency
         cmd = [
             ffmpeg_executable(), "-y", "-i", str(video_path),
             "-vf", "fps=1,scale=640:-1",
@@ -44,9 +39,7 @@ def _extract_frames(video_path: Path, max_frames: int = 3) -> list[bytes]:
             frames.append(p.read_bytes())
     return frames
 
-
 async def describe_media_path(path: Path) -> tuple[str, str]:
-    """Return (type, description). type is image|video|other."""
     name = path.name
     if is_image(name):
         desc = await describe_image_path(path)

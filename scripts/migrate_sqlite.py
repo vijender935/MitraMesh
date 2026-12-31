@@ -1,13 +1,8 @@
-"""Idempotent SQLite migration runner.
-
-Usage: python scripts/migrate_sqlite.py /var/data/bot_memory.db
-"""
 from __future__ import annotations
 
 import sqlite3
 import sys
 from pathlib import Path
-
 
 def main() -> None:
     db = Path(sys.argv[1] if len(sys.argv) > 1 else "bot_memory.db")
@@ -21,7 +16,6 @@ def main() -> None:
                 continue
             conn.executescript(path.read_text(encoding="utf-8"))
             print(f"Applied migration {version}: {path.name}")
-
 
 if __name__ == "__main__":
     main()

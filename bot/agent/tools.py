@@ -1,8 +1,6 @@
-"""Runtime tool factory for structured, user-scoped agent calls."""
 from __future__ import annotations
 
 from langchain_core.tools import BaseTool, tool
-
 
 def build_tools(
     memory=None,
@@ -26,7 +24,6 @@ def build_tools(
             return "\n".join(f"{text} (relevance={score:.0%})" for _, text, score in useful)
         tools.append(memory_search)
 
-    # The custom Cloudflare MCP tools are discovered dynamically from the MCP server.
     if mcp_tools:
         tools.extend(mcp_tools)
 

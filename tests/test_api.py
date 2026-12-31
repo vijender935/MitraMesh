@@ -3,7 +3,6 @@ from pathlib import Path
 from bot.api.auth import ApiKeyStore
 from bot.api.app import create_http_app
 
-
 def test_api_key_lifecycle(tmp_path: Path):
     store = ApiKeyStore(str(tmp_path / "api.db"))
     key_id, token = store.create("test", ["chat:write"])
@@ -13,7 +12,6 @@ def test_api_key_lifecycle(tmp_path: Path):
     assert "chat:write" in principal.scopes
     assert store.revoke(key_id)
     assert store.authenticate(token) is None
-
 
 def test_http_health_and_auth(tmp_path: Path):
     app = create_http_app()
@@ -28,7 +26,6 @@ def test_http_health_and_auth(tmp_path: Path):
     assert client.get("/ready").status_code == 200
     assert client.post("/v1/keys", headers={"Authorization": "Bearer wrong"}).status_code == 401
 
-
 def test_ready_returns_503_when_degraded(tmp_path: Path):
     app = create_http_app()
     app.config.update(
@@ -40,7 +37,6 @@ def test_ready_returns_503_when_degraded(tmp_path: Path):
     client = app.test_client()
     assert client.get("/health").status_code == 200
     assert client.get("/ready").status_code == 503
-
 
 def test_api_identity_is_scoped_to_api_key(tmp_path: Path):
     from bot.api.routes import _stable_external_id
@@ -66,7 +62,6 @@ def test_api_identity_is_scoped_to_api_key(tmp_path: Path):
     expected_id = _stable_external_id(store.list_keys()[0]["key_id"])
     assert response.get_json()["profile"]["user_id"] == expected_id
 
-
 def test_chat_service_sanitizes_media_tool_output():
     from bot.application.chat_service import ChatService
 
@@ -77,7 +72,6 @@ def test_chat_service_sanitizes_media_tool_output():
     assert "base64" not in result
     assert "100000" not in result
     assert "not available" in result
-
 
 def test_chat_service_sanitizes_embedded_image_markup():
     from bot.application.chat_service import ChatService

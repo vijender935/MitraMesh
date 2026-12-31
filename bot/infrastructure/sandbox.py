@@ -1,13 +1,11 @@
 from pathlib import Path
 
-
 class SandboxStorage:
     def __init__(self, root: str = "/tmp/bot_files"):
         self.root = Path(root)
         self.root.mkdir(parents=True, exist_ok=True)
 
     def path_for(self, filename: str) -> Path:
-        # prevent path traversal
         name = Path(filename).name
         return self.root / name
 

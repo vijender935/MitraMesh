@@ -1,6 +1,5 @@
 from bot.infrastructure.rag_mcp import CloudflareMCPClient
 
-
 def test_mcp_image_extraction_from_dict():
     import base64
 
@@ -16,12 +15,9 @@ def test_mcp_image_extraction_from_dict():
     }
     assert CloudflareMCPClient.extract_images(result) == [(raw, "image/jpeg")]
 
-
 def test_safe_url_hides_credentials():
     client = CloudflareMCPClient("https://example.com/mcp?token=secret")
     assert client._safe_url() == "https://example.com/mcp"
-
-
 
 def test_extract_r2_keys_from_search_result():
     from bot.gateway.mcp_media import extract_r2_keys
@@ -66,7 +62,6 @@ def test_mcp_standard_image_block_extraction():
     }
     assert CloudflareMCPClient.extract_images(block) == [(raw, "image/png")]
 
-
 def test_mcp_image_extraction_from_stringified_json():
     import base64
     import json
@@ -82,7 +77,6 @@ def test_mcp_image_extraction_from_stringified_json():
         ]
     }
     assert CloudflareMCPClient.extract_images(json.dumps(payload)) == [(raw, "image/jpeg")]
-
 
 def test_raw_mcp_image_method_is_available():
     client = CloudflareMCPClient("https://example.com/mcp")

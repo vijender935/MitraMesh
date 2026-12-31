@@ -1,4 +1,3 @@
-"""User preference learning — stable profile growth without model fine-tuning."""
 from __future__ import annotations
 
 import json
@@ -31,10 +30,8 @@ REMEMBER_PATTERNS = (
     r"\bexamples?\s+(?:ke\s+saath|with)\b",
 )
 
-
 def empty_profile() -> dict[str, Any]:
     return json.loads(json.dumps(DEFAULT_PROFILE))
-
 
 def profile_to_prompt_text(profile: dict | None) -> str:
     if not profile:
@@ -54,7 +51,6 @@ def profile_to_prompt_text(profile: dict | None) -> str:
         lines.append(f"- Notes: {'; '.join(profile['notes'][:6])}")
     return "\n".join(lines) if lines else "(profile almost empty)"
 
-
 def should_extract(user_text: str) -> bool:
     low = (user_text or "").lower().strip()
     if not low:
@@ -67,7 +63,6 @@ def should_extract(user_text: str) -> bool:
         "language", "hinglish", "hindi", "english", "mat bolo", "mat karna",
     )
     return len(low) > 60 and any(word in low for word in preference_words)
-
 
 def merge_profiles(old: dict, new: dict) -> dict:
     out = empty_profile()
@@ -85,9 +80,7 @@ def merge_profiles(old: dict, new: dict) -> dict:
         out[key] = seen[:12]
     return out
 
-
 async def extract_and_merge(llm, existing: dict, user_message: str, bot_reply: str) -> dict:
-    """One bounded LLM call to update stable user preferences; failure means no profile change."""
     from bot.agent.prompts import PROFILE_EXTRACT_PROMPT
     prompt = PROFILE_EXTRACT_PROMPT.format(
         existing_profile=json.dumps(existing or empty_profile(), ensure_ascii=False),

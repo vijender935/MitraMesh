@@ -22,11 +22,7 @@ from bot.gateway.mcp_media import extract_r2_keys, send_mcp_images
 logger = logging.getLogger(__name__)
 _USER_LOCKS: dict[int, asyncio.Lock] = defaultdict(asyncio.Lock)
 
-
 def _strip_tool_image_markup(text: str) -> str:
-    """Remove image markdown/base64 payloads emitted by MCP tools."""
-    # MCP image markdown can contain a very long base64 path and may be
-    # truncated before the closing ')'. Strip the whole image payload.
     text = re.sub(
         r"!\[[^\]]*\]\((?:/|data:image/)[\s\S]*",
         "",
@@ -38,7 +34,6 @@ def _strip_tool_image_markup(text: str) -> str:
         text,
     )
     return text.strip()
-
 
 def _tool_result_text(result: object, image_count: int = 0) -> str:
     if isinstance(result, (list, tuple)):
@@ -64,14 +59,12 @@ def _tool_result_text(result: object, image_count: int = 0) -> str:
         text = (text + "\n" if text else "") + f"{image_count} image(s) retrieved and sent to the user."
     return text[:4000]
 
-
 def _llm_tool_result(
     result: object,
     tool_name: str,
     image_count: int = 0,
     r2_key_count: int = 0,
 ) -> str:
-    """Build an LLM-safe summary; never expose MCP media payloads to the model."""
     if tool_name == "search_images":
         summary = f"search_images completed; {r2_key_count} matching image object(s) found."
         if image_count:
@@ -92,7 +85,6 @@ def _llm_tool_result(
         )
 
     return _tool_result_text(result)
-
 
 def _extract_tool_calls(response: object) -> list[dict]:
     calls = getattr(response, "tool_calls", None) or []
@@ -119,7 +111,6 @@ def _extract_tool_calls(response: object) -> list[dict]:
             "args": args if isinstance(args, dict) else {},
         })
     return normalized
-
 
 async def handle_text(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not update.effective_user or not update.message:
@@ -148,7 +139,6 @@ async def handle_text(update: Update, context: ContextTypes.DEFAULT_TYPE):
                     )
                 except Exception:
                     logger.exception("chat failure response failed request_id=%s", rid)
-
 
 async def _handle_text_locked(update: Update, context: ContextTypes.DEFAULT_TYPE, uid: int):
     user_text = update.message.text or ""
@@ -179,7 +169,6 @@ async def _handle_text_locked(update: Update, context: ContextTypes.DEFAULT_TYPE
     if clean_reply:
         await send_long_text(update, clean_reply)
 
-    # Learning + session summary use Groq (stable, cheap)
     try:
         groq_llm = context.application.bot_data.get("llm") or build_groq_llm()
         if should_extract(user_text):
@@ -196,7 +185,6 @@ async def _handle_text_locked(update: Update, context: ContextTypes.DEFAULT_TYPE
         await maybe_update_session_summary(groq_llm, memory, uid, user_text, clean_reply)
     except Exception:
         logger.exception("session summary update failed user=%s", uid)
-
 
 async def _execute_tool_calls(
     update,
@@ -282,7 +270,6 @@ async def _execute_tool_calls(
                                 if fetched:
                                     key = r2_keys[0]
                                     if key not in delivered_r2_keys:
-                                        # Image-only delivery: do not generate or attach a caption.
                                         delivered = await send_mcp_images(
                                             update, fetched, caption=None
                                         )
@@ -332,16 +319,12 @@ async def _execute_tool_calls(
 
     return response, delivered_images_total
 
-
 async def _run_tools_path(
     update, context, uid, user_text, ctx, llm_history, memory,
     cloudflare_mcp, mcp_tools,
 ) -> str | None:
-    """Single Groq path — assistant + tools."""
     llm = context.application.bot_data.get("llm") or build_groq_llm()
     response_policy = infer_response_policy(user_text, ctx["profile"])
-    # get_image is an internal media-delivery primitive. Groq should not
-    # see or call it directly; search_images is the public retrieval tool.
     public_mcp_tools = [
         tool for tool in mcp_tools
         if getattr(tool, "name", "") != "get_image"
@@ -392,8 +375,6 @@ async def _run_tools_path(
             cloudflare_mcp,
         )
 
-        # Successful image delivery is already the user-facing result.
-        # Do not let the model append canned follow-up suggestions.
         if delivered_images:
             return ""
 

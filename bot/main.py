@@ -35,7 +35,6 @@ logger = logging.getLogger(__name__)
 _BOT_LOOP: asyncio.AbstractEventLoop | None = None
 _TELEGRAM_APP: Application | None = None
 
-
 async def error_handler(update: object, context: ContextTypes.DEFAULT_TYPE) -> None:
     logger.exception("Unhandled Telegram update", exc_info=context.error)
     metrics.inc("telegram.errors")
@@ -47,10 +46,8 @@ async def error_handler(update: object, context: ContextTypes.DEFAULT_TYPE) -> N
         except Exception:
             logger.exception("Telegram error response failed")
 
-
 def run_web(http_app) -> None:
     serve(http_app, host="0.0.0.0", port=config.PORT, threads=8)
-
 
 async def run_bot() -> None:
     global _BOT_LOOP, _TELEGRAM_APP
@@ -184,7 +181,6 @@ async def run_bot() -> None:
     finally:
         await app.stop()
         await app.shutdown()
-
 
 if __name__ == "__main__":
     asyncio.run(run_bot())

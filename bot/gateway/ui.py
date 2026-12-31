@@ -1,4 +1,3 @@
-"""Telegram presentation copy."""
 from __future__ import annotations
 
 def home_text(name: str | None = None) -> str:

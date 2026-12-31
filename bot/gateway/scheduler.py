@@ -1,9 +1,3 @@
-"""Optional proactive Telegram scheduler using the current context model.
-
-The scheduler is intentionally lightweight and uses only fields produced by
-build_context_packet(). It does not depend on removed mood/fantasy/emotion
-systems.
-"""
 from __future__ import annotations
 
 import logging
@@ -19,9 +13,7 @@ from bot.domain.orchestrator import build_context_packet
 
 logger = logging.getLogger(__name__)
 
-
 async def proactive_ping(context: ContextTypes.DEFAULT_TYPE):
-    """Occasionally send a short contextual message to existing users."""
     memory = context.application.bot_data["memory"]
     llm = context.application.bot_data["llm"]
 
@@ -69,8 +61,6 @@ async def proactive_ping(context: ContextTypes.DEFAULT_TYPE):
         except Exception:
             logger.exception("Proactive ping failed for %s", user_id)
 
-
 def start_scheduler(app) -> None:
-    """Register the proactive ping job on Telegram's JobQueue."""
     if app.job_queue:
         app.job_queue.run_repeating(proactive_ping, interval=3600 * 6, first=3600)

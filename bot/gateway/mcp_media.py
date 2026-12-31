@@ -7,7 +7,6 @@ from telegram import Update
 
 logger = logging.getLogger(__name__)
 
-
 def extract_r2_keys(value: object) -> list[str]:
     found: list[str] = []
     seen: set[str] = set()
@@ -48,7 +47,6 @@ def extract_r2_keys(value: object) -> list[str]:
 
     walk(value)
     return found
-
 
 async def send_mcp_images(
     update: Update,

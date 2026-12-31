@@ -1,8 +1,6 @@
-"""Deterministic response policy used to steer style, depth and follow-up behaviour."""
 from __future__ import annotations
 
 from dataclasses import dataclass
-
 
 @dataclass(frozen=True)
 class ResponsePolicy:
@@ -17,7 +15,6 @@ class ResponsePolicy:
             f"mode={self.mode}; language={self.language}; length={self.length}; "
             f"ask_followup={self.should_ask}; explain={self.should_explain}"
         )
-
 
 def infer_response_policy(user_text: str, profile: dict | None = None) -> ResponsePolicy:
     text = (user_text or "").strip().lower()

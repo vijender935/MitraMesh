@@ -1,8 +1,6 @@
-"""Health/readiness checks used by the HTTP endpoint and CI smoke tests."""
 from __future__ import annotations
 
 from pathlib import Path
-
 
 def check_health(config, memory_path: str) -> dict:
     try:

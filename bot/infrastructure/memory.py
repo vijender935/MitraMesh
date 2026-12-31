@@ -6,9 +6,7 @@ import time
 
 from langchain_core.messages import HumanMessage, AIMessage
 
-
 class MemoryStore:
-    """Persistent per-user memory backed by a local SQLite database."""
 
     def __init__(self, db_path: str = "memory.db"):
         self._lock = threading.Lock()

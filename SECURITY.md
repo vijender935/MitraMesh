@@ -2,7 +2,7 @@
 
 ## Scope
 
-This bot handles Telegram messages and media, AI prompts, a local SQLite database, and a custom Cloudflare MCP integration. Treat production secrets, API keys, SQLite data, and downloaded media as sensitive.
+MitraMesh handles Telegram messages and media, AI prompts, a local SQLite database, and a custom Cloudflare MCP integration. Treat production secrets, API keys, SQLite data, and downloaded media as sensitive.
 
 ## Operational checklist
 

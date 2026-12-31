@@ -1,5 +1,12 @@
 # Changelog
 
+Historical entries below are preserved as written. The project is now named MitraMesh; older notes still use the earlier Telegram Bot v3 wording.
+
+## Unreleased
+
+- Document the current MitraMesh name, `bot/config.py` startup requirements, and the `pixeloracle` / `ai-images-catalog` image-layer names.
+- Leave the Render service name `Telegram-Bot` unchanged.
+
 ## v3.0.0 — Professional Architecture
 
 - Added production core layer for errors, health and security.

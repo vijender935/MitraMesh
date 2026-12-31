@@ -29,6 +29,8 @@ python -m bot.main
 
 `bot/config.py` loads `.env` and refuses to start when required values are missing or invalid.
 
+`.env.example` sets `SANDBOX_PATH` and `MEMORY_DB_PATH` under `/var/data`. If that directory is missing or not writable, point those two variables at local writable paths before starting. When they are unset, `bot/config.py` uses `/tmp/bot_files` and `/tmp/bot_memory.db`.
+
 ## Environment variables
 
 Required at startup:

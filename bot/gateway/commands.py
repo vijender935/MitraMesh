@@ -1,11 +1,9 @@
-"""User-facing Telegram command and settings surface."""
 from __future__ import annotations
 
 from telegram import InlineKeyboardButton, InlineKeyboardMarkup, Update
 from telegram.ext import ContextTypes
 
 from bot.gateway.ui import home_text, help_text, profile_text, memory_text
-
 
 async def cmd_start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not update.effective_user or not update.message:
@@ -17,18 +15,15 @@ async def cmd_start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     ])
     await update.message.reply_text(home_text(update.effective_user.first_name), reply_markup=keyboard)
 
-
 async def cmd_help(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if update.message:
         await update.message.reply_text(help_text())
-
 
 async def cmd_profile(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not update.effective_user or not update.message:
         return
     memory = context.application.bot_data["memory"]
     await update.message.reply_text(profile_text(memory.get_profile(update.effective_user.id)))
-
 
 async def cmd_memory(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not update.effective_user or not update.message:
@@ -37,14 +32,12 @@ async def cmd_memory(update: Update, context: ContextTypes.DEFAULT_TYPE):
     summary, count = memory.get_session(update.effective_user.id)
     await update.message.reply_text(memory_text(summary, count))
 
-
 async def cmd_reset(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not update.effective_user or not update.message:
         return
     memory = context.application.bot_data["memory"]
     memory.clear_all_for_user(update.effective_user.id)
     await update.message.reply_text("♻️ Chat history aur saved memory reset kar di.")
-
 
 async def handle_settings(update: Update, context: ContextTypes.DEFAULT_TYPE):
     query = update.callback_query

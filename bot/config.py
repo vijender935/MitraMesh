@@ -1,7 +1,3 @@
-"""Validated runtime configuration.
-
-All environment parsing lives here so the rest of the application receives typed values.
-"""
 from __future__ import annotations
 
 import os
@@ -54,7 +50,6 @@ CLOUDFLARE_MCP_ENABLED = os.getenv("CLOUDFLARE_MCP_ENABLED", "true").lower() in 
 
 TELEGRAM_WEBHOOK_URL = os.getenv("TELEGRAM_WEBHOOK_URL", "https://telegram-bot-hnzl.onrender.com").rstrip("/")
 TELEGRAM_WEBHOOK_SECRET = os.getenv("TELEGRAM_WEBHOOK_SECRET", "").strip()
-
 
 def validate_startup() -> None:
     missing = []

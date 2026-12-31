@@ -1,8 +1,3 @@
-"""Client for the user's custom Cloudflare MCP server.
-
-The MCP endpoint is the only remote data/retrieval integration used by the bot.
-Tool schemas are discovered from the MCP server at runtime.
-"""
 from __future__ import annotations
 
 import asyncio
@@ -17,9 +12,7 @@ from mcp.client.streamable_http import streamablehttp_client
 
 logger = logging.getLogger(__name__)
 
-
 class CloudflareMCPClient:
-    """Discover and invoke the user's custom Cloudflare MCP tools."""
 
     def __init__(
         self,
@@ -92,7 +85,6 @@ class CloudflareMCPClient:
         return []
 
     async def health(self) -> dict[str, object]:
-        """Check health through the custom MCP's discovered health tool."""
         if not self.configured:
             self.last_health = {"status": "disabled"}
             return self.last_health
@@ -118,7 +110,6 @@ class CloudflareMCPClient:
 
     @classmethod
     def _normalize_health_result(cls, result: object) -> dict[str, object]:
-        """Normalize common MCP/LangChain health-tool result shapes."""
         if isinstance(result, dict):
             return result
 
@@ -144,21 +135,12 @@ class CloudflareMCPClient:
         return {"status": "ok", "result": str(result)}
 
     async def invoke(self, tool_name: str, args: dict | None = None) -> object:
-        """Invoke one dynamically discovered custom MCP tool through LangChain."""
         tool = self.tool_map.get(tool_name)
         if not tool:
             raise RuntimeError(f"Cloudflare MCP tool unavailable: {tool_name}")
         return await asyncio.wait_for(tool.ainvoke(args or {}), timeout=self.timeout)
 
     async def invoke_raw(self, tool_name: str, args: dict | None = None) -> object:
-        """Call the custom MCP server directly and preserve raw MCP content blocks.
-
-        The LangChain adapter can collapse a multimodal MCP result into a plain
-        string when a StructuredTool is invoked directly with a normal dict.
-        Image retrieval therefore uses the MCP SDK's ClientSession path so the
-        original ImageContent block remains available to the Telegram delivery
-        layer. This still talks exclusively to the user's custom Cloudflare MCP.
-        """
         if not self.configured:
             raise RuntimeError("Cloudflare MCP URL is not configured")
 
@@ -183,10 +165,7 @@ class CloudflareMCPClient:
 
     @classmethod
     def _find_images(cls, value: object) -> list[tuple[bytes, str]]:
-        """Extract MCP image content recursively from an adapter result."""
         found: list[tuple[bytes, str]] = []
-        # Some adapter paths serialize the complete MCP result as JSON text.
-        # Decode that envelope before inspecting content blocks.
         if isinstance(value, str):
             raw = value.strip()
             if raw.startswith("{") or raw.startswith("["):
@@ -211,8 +190,6 @@ class CloudflareMCPClient:
                 except Exception:
                     logger.warning("Invalid MCP image content received")
 
-            # Support LangChain standard image blocks as a forward-compatible
-            # fallback (data:image/...;base64,...).
             image_url = value.get("image_url")
             if isinstance(image_url, dict):
                 url = image_url.get("url")
@@ -225,7 +202,6 @@ class CloudflareMCPClient:
                     except Exception:
                         logger.warning("Invalid MCP standard image block received")
 
-            # Some wrappers use base64_data instead of MCP's data field.
             if value.get("base64_data") and value.get("type") == "image":
                 try:
                     raw = base64.b64decode(str(value["base64_data"]), validate=True)
@@ -254,10 +230,6 @@ class CloudflareMCPClient:
                     logger.warning("Invalid MCP image content object received")
             return found
 
-        # Some MCP adapters wrap non-text MCP content in a ToolMessage
-        # artifact instead of putting it in ToolMessage.content. In particular,
-        # older langchain-mcp-adapters releases can preserve MCP ImageContent
-        # objects in artifact, so inspect both locations.
         artifact = getattr(value, "artifact", None)
         if artifact is not None and artifact is not value:
             found.extend(cls._find_images(artifact))

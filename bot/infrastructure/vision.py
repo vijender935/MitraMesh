@@ -1,4 +1,3 @@
-"""Vision describe via Groq chat completions (image URL or base64)."""
 from __future__ import annotations
 
 import asyncio
@@ -24,7 +23,6 @@ Rules:
 """
 
 _RETRY_DELAYS = [20, 40]
-
 
 async def describe_image_bytes(image_bytes: bytes, filename: str = "image.jpg") -> str:
     if not config.GROQ_API_KEY:
@@ -82,7 +80,6 @@ async def describe_image_bytes(image_bytes: bytes, filename: str = "image.jpg") 
         except Exception as e:
             raise RuntimeError(f"Vision request fail: {e}") from e
     raise last_error or RuntimeError("Vision: all retries failed")
-
 
 async def describe_image_path(path: Path) -> str:
     return await describe_image_bytes(path.read_bytes(), path.name)

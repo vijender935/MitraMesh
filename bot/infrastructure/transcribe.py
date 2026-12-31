@@ -21,7 +21,6 @@ _MIME = {
     ".mpga": "audio/mpeg",
 }
 
-
 def _mime_for(filename: str) -> str:
     low = filename.lower()
     for ext, mime in _MIME.items():
@@ -29,14 +28,10 @@ def _mime_for(filename: str) -> str:
             return mime
     return "application/octet-stream"
 
-
 def ffmpeg_executable() -> str:
-    """Return the bundled/system ffmpeg executable path."""
     return imageio_ffmpeg.get_ffmpeg_exe()
 
-
 async def transcribe_audio(file_bytes: bytes, filename: str, api_key: str) -> str:
-    """Groq Whisper transcription with correct MIME + clear errors."""
     if not api_key:
         raise RuntimeError("GROQ_API_KEY missing")
     if not file_bytes:
@@ -59,7 +54,6 @@ async def transcribe_audio(file_bytes: bytes, filename: str, api_key: str) -> st
             raise RuntimeError("Transcript empty — voice clear nahi thi shayad")
         return text
 
-
 def ffmpeg_available() -> bool:
     try:
         path = ffmpeg_executable()
@@ -67,9 +61,7 @@ def ffmpeg_available() -> bool:
     except Exception:
         return False
 
-
 def extract_audio_from_video(video_bytes: bytes) -> bytes:
-    """Video → mp3 via ffmpeg. Uses imageio-ffmpeg on Render and system ffmpeg in Docker."""
     if not ffmpeg_available():
         raise RuntimeError("ffmpeg runtime unavailable — video processing cannot start")
 

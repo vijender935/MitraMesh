@@ -6,7 +6,6 @@ def test_secret_hash_roundtrip():
     assert verify_secret("correct horse", encoded)
     assert not verify_secret("wrong", encoded)
 
-
 def test_rate_limiter():
     limiter = SlidingWindowRateLimiter(limit=2, window_seconds=60)
     assert limiter.allow("u")

@@ -7,14 +7,12 @@ from bot import config
 
 logger = logging.getLogger(__name__)
 
-
 async def send_long_text(update: Update, text: str):
     if not text:
         await update.message.reply_text("Kuch nahi mila.")
         return
     for i in range(0, len(text), 4000):
         await update.message.reply_text(text[i:i + 4000])
-
 
 async def send_local_file(update: Update, path: Path):
     if not path.exists():

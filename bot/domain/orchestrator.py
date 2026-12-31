@@ -1,4 +1,3 @@
-"""Build relevance-ranked context for the conversation engine."""
 from __future__ import annotations
 
 import logging
@@ -9,7 +8,6 @@ from bot import config
 from bot.domain.media_context import format_last_media, format_session_summary
 
 logger = logging.getLogger(__name__)
-
 
 def _format_relevant_memories(memory, user_id: int, query: str, limit: int = 5) -> str:
     search = getattr(memory, "search_user", None)
@@ -24,7 +22,6 @@ def _format_relevant_memories(memory, user_id: int, query: str, limit: int = 5) 
     if not useful:
         return "(no relevant long-term memories)"
     return "\n".join(f"- {text[:500]} (relevance={score:.0%})" for _, text, score in useful)
-
 
 def build_context_packet(memory, user_id: int, user_text: str = "") -> dict[str, Any]:
     last_media = memory.get_last_media(user_id)
@@ -53,9 +50,7 @@ def build_context_packet(memory, user_id: int, user_text: str = "") -> dict[str,
         "time_context": time_ctx,
     }
 
-
 async def maybe_update_session_summary(llm, memory, user_id: int, user_text: str, bot_reply: str):
-    """Periodically compress the current conversation state without blocking chat."""
     count = memory.bump_session_count(user_id)
     every = max(4, config.SESSION_SUMMARY_EVERY)
     if count % every != 0:
@@ -78,9 +73,7 @@ async def maybe_update_session_summary(llm, memory, user_id: int, user_text: str
     except Exception:
         logger.exception("session summary failed")
 
-
 def media_followup_lines(description: str) -> str:
-    """Short follow-up after media delivery."""
     desc = (description or "").strip()
     snippet = desc[:180] + ("…" if len(desc) > 180 else "")
     return f"yeh dekho…\n{snippet}\n\nbatao, kaisa laga?"

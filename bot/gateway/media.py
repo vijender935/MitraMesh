@@ -43,7 +43,6 @@ async def cmd_voice(update: Update, context: ContextTypes.DEFAULT_TYPE):
     else:
         await update.message.reply_text("Abhi voice generate nahi ho paaya, baad mein try karna.")
 
-
 async def handle_photo(update: Update, context: ContextTypes.DEFAULT_TYPE):
     sandbox = context.application.bot_data["sandbox"]
     memory = context.application.bot_data["memory"]
@@ -67,7 +66,6 @@ async def handle_photo(update: Update, context: ContextTypes.DEFAULT_TYPE):
     except Exception:
         logger.exception("photo failed")
         await update.message.reply_text("Photo fail.")
-
 
 async def handle_document(update: Update, context: ContextTypes.DEFAULT_TYPE):
     memory = context.application.bot_data["memory"]
@@ -106,7 +104,6 @@ async def handle_document(update: Update, context: ContextTypes.DEFAULT_TYPE):
         logger.exception("document failed")
         await update.message.reply_text("Document fail.")
 
-
 async def handle_voice(update: Update, context: ContextTypes.DEFAULT_TYPE):
     voice = update.message.voice
     try:
@@ -117,7 +114,6 @@ async def handle_voice(update: Update, context: ContextTypes.DEFAULT_TYPE):
     except Exception:
         logger.exception("voice failed")
         await update.message.reply_text("Voice fail.")
-
 
 async def handle_audio(update: Update, context: ContextTypes.DEFAULT_TYPE):
     audio = update.message.audio
@@ -130,7 +126,6 @@ async def handle_audio(update: Update, context: ContextTypes.DEFAULT_TYPE):
     except Exception:
         logger.exception("audio failed")
         await update.message.reply_text("Audio fail.")
-
 
 async def handle_video(update: Update, context: ContextTypes.DEFAULT_TYPE):
     video = update.message.video
@@ -152,7 +147,6 @@ async def handle_video(update: Update, context: ContextTypes.DEFAULT_TYPE):
         logger.exception("video download failed")
         await update.message.reply_text("Video fail.")
 
-
 async def handle_video_note(update: Update, context: ContextTypes.DEFAULT_TYPE):
     note = update.message.video_note
     try:
@@ -172,15 +166,12 @@ async def handle_video_note(update: Update, context: ContextTypes.DEFAULT_TYPE):
         logger.exception("video_note download failed")
         await update.message.reply_text("Video note fail.")
 
-
 async def _ask_enhance_mode(update: Update, context: ContextTypes.DEFAULT_TYPE, local_name: str):
-    """Keep enhancement prompt-driven; never render an action keyboard."""
     context.user_data["enhance_file"] = local_name
     await update.message.reply_text(
         "Photo mil gayi. Agar enhance karna hai to normal language mein bolo, "
         "jaise: 'is photo ko enhance karo'."
     )
-
 
 async def _describe_and_remember(context, uid: int, local_name: str, file_id: str | None = None) -> str:
     if not config.MEDIA_DESCRIBE_ON_DOWNLOAD:
@@ -199,8 +190,6 @@ async def _describe_and_remember(context, uid: int, local_name: str, file_id: st
     except Exception:
         logger.exception("media describe failed")
         return ""
-
-
 
 async def _transcribe_and_reply(update, context, file_bytes, filename, label):
     memory = context.application.bot_data["memory"]

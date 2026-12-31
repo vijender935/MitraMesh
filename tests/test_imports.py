@@ -4,7 +4,6 @@ def test_core_imports():
     __import__('bot.infrastructure.rag_mcp')
     __import__('bot.infrastructure.vectorstore.semantic_index')
 
-
 def test_health_check_executes_transcribe_import():
     from types import SimpleNamespace
 

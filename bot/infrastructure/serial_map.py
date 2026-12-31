@@ -4,22 +4,18 @@ import threading
 import sqlite3
 from dataclasses import dataclass, field
 
-
 @dataclass
 class FileEntry:
     file_id: str
     name: str
     mime: str
 
-
 @dataclass
 class UserList:
     entries: dict[int, FileEntry] = field(default_factory=dict)
     created_at: float = field(default_factory=time.time)
 
-
 class SerialMapStore:
-    """User-scoped serial → file map with TTL, persisted in SQLite."""
 
     def __init__(self, ttl_seconds: int = 1800, db_path: str = "memory.db"):
         self.ttl = ttl_seconds

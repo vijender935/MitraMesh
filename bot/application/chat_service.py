@@ -1,4 +1,3 @@
-"""Provider-facing chat service shared by external API clients and Telegram."""
 from __future__ import annotations
 
 import asyncio
@@ -12,7 +11,6 @@ from bot.agent.response_policy import infer_response_policy
 from bot.agent.tools import build_tools
 from bot.domain.orchestrator import build_context_packet
 
-
 class ChatService:
     def __init__(self, memory, llm, mcp_tools=None):
         self.memory = memory
@@ -22,8 +20,6 @@ class ChatService:
 
     @staticmethod
     def _tool_result_for_model(tool_name: str, result: object) -> str:
-        # The external API is text-only. Never feed MCP image/base64 payloads
-        # back into the model or expose them through the REST response path.
         if tool_name in {"search_images", "get_image"}:
             return f"{tool_name} completed. Image binary content is not available through the text API."
         text = str(result)

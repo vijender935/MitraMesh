@@ -1,9 +1,3 @@
-"""Lightweight persistent lexical index for private conversation memory.
-
-Image semantic retrieval is handled by the user's Cloudflare Vectorize layer.
-The bot keeps its private conversational-memory index dependency-free so the
-Render service does not need PyTorch/CUDA just to start.
-"""
 from __future__ import annotations
 
 import json
@@ -12,16 +6,13 @@ import re
 import sqlite3
 from pathlib import Path
 
-
 def _connect(db_path: str) -> sqlite3.Connection:
     conn = sqlite3.connect(db_path, timeout=30)
     conn.execute("PRAGMA journal_mode=WAL")
     conn.execute("PRAGMA busy_timeout=30000")
     return conn
 
-
 class SemanticIndex:
-    """SQLite-backed scoped text index with deterministic token similarity."""
 
     def __init__(self, db_path: str):
         self.db_path = db_path

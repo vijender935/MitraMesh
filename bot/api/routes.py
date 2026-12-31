@@ -1,4 +1,3 @@
-"""Versioned REST API for trusted external clients."""
 from __future__ import annotations
 
 import hashlib
@@ -13,11 +12,9 @@ from bot.core.observability import metrics, request_id, log_event
 
 api = Blueprint("api", __name__, url_prefix="/v1")
 
-
 def _bearer() -> str:
     value = request.headers.get("Authorization", "")
     return value[7:].strip() if value.lower().startswith("bearer ") else ""
-
 
 def require_scope(scope: str):
     def decorator(fn):
@@ -55,7 +52,6 @@ def require_scope(scope: str):
 
     return decorator
 
-
 def _require_admin():
     admin = current_app.config.get("admin_api_key", "")
     rid = getattr(request, "request_id", request_id())
@@ -76,11 +72,9 @@ def _require_admin():
         ), 429
     return None
 
-
 @api.get("/health")
 def api_health():
     return jsonify({"status": "ok", "service": "telegram-bot-api"})
-
 
 @api.post("/chat")
 @require_scope("chat:write")
@@ -105,8 +99,6 @@ def chat():
             }
         ), 400
 
-    # API identity is the user boundary. Never allow a caller to select an
-    # arbitrary Telegram user ID and thereby access another user's memory.
     user_id = _stable_external_id(request.principal.key_id)
     service = current_app.config.get("chat_service")
     loop = current_app.config.get("bot_loop")
@@ -155,20 +147,16 @@ def chat():
         }
     )
 
-
 def _stable_external_id(value: str) -> int:
     raw = hashlib.sha256(value.encode()).digest()[:8]
     return int.from_bytes(raw, "big") & 0x7FFFFFFFFFFFFFFF
 
-
 @api.get("/profile")
 @require_scope("profile:read")
 def profile():
-    # Profile access is scoped to the authenticated API key.
     user_id = _stable_external_id(request.principal.key_id)
     memory = current_app.config["memory"]
     return jsonify({"request_id": request.request_id, "profile": memory.get_profile(user_id)})
-
 
 @api.get("/keys")
 def list_keys():
@@ -176,7 +164,6 @@ def list_keys():
     if denied:
         return denied
     return jsonify({"keys": current_app.config["api_key_store"].list_keys()})
-
 
 @api.post("/keys")
 def create_key():
@@ -207,7 +194,6 @@ def create_key():
         }
     ), 201
 
-
 @api.delete("/keys/<key_id>")
 def revoke_key(key_id: str):
     denied = _require_admin()
@@ -219,7 +205,6 @@ def revoke_key(key_id: str):
             "request_id": getattr(request, "request_id", request_id()),
         }
     )
-
 
 def secrets_match(a: str, b: str) -> bool:
     return bool(a and b) and hmac.compare_digest(a, b)

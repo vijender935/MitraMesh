@@ -1,4 +1,3 @@
-"""API-key authentication and lifecycle management."""
 from __future__ import annotations
 
 import hashlib
@@ -10,20 +9,17 @@ from pathlib import Path
 
 PREFIX = "tb_live_"
 
-
 @dataclass(frozen=True)
 class ApiPrincipal:
     key_id: str
     name: str
     scopes: frozenset[str]
 
-
 def _connect(db_path: str) -> sqlite3.Connection:
     conn = sqlite3.connect(db_path, timeout=30)
     conn.execute("PRAGMA journal_mode=WAL")
     conn.execute("PRAGMA busy_timeout=30000")
     return conn
-
 
 class ApiKeyStore:
     def __init__(self, db_path: str):
